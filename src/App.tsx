@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
-import { Code2, Pause, Play, Plus, RotateCcw, Upload, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { Code2, Download, Pause, Play, Plus, RotateCcw, Upload, X } from 'lucide-react';
 import { Example } from './components/Example';
+import { ExportAssetModal } from './components/ExportAssetModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { PasteSvgDialog } from './components/PasteSvgDialog';
@@ -13,6 +14,7 @@ import { RefractedSpecInspector } from './components/RefractedSpecInspector';
 import { RefractedTextExample } from './components/RefractedTextExample';
 import { SpecInspector } from './components/SpecInspector';
 import type { LiquidGlassLogoHandle } from './components/liquid-glass-logo';
+import type { ExportAssetInput } from './lib/exportEngine';
 import {
   detectImageFormat,
   readFileAsDataUrl,
@@ -111,6 +113,8 @@ function loadSavedRefractedSpecs(): RefractedStudioSpecs {
 
 export default function App() {
   const logoRef = useRef<LiquidGlassLogoHandle>(null);
+  const refractedStageRef = useRef<HTMLDivElement>(null);
+  const logoStageRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [mode, setMode] = useState<StudioMode>('refracted-text');
@@ -148,9 +152,34 @@ export default function App() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [pasteOpen, setPasteOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const activeAsset = assets.find((item) => item.id === activeAssetId) ?? assets[0];
+
+  const activeExportInput: ExportAssetInput = useMemo(() => {
+    if (mode === 'refracted-text') {
+      return {
+        kind: 'refracted-text',
+        name: refractedSpecs.text.trim() || 'PRO',
+        specs: refractedSpecs,
+      };
+    }
+    return {
+      kind: 'liquid-glass-logo',
+      name: activeAsset.name,
+      sourceFormat: activeAsset.format,
+      logoSrc: activeAsset.src,
+      specs,
+      dimensions: activeAsset.dimensions,
+    };
+  }, [mode, refractedSpecs, activeAsset, specs]);
+
+  const getStageCanvas = useCallback((): HTMLCanvasElement | null => {
+    const container =
+      mode === 'refracted-text' ? refractedStageRef.current : logoStageRef.current;
+    return container?.querySelector('canvas') ?? null;
+  }, [mode]);
 
   useEffect(() => {
     try {
@@ -556,6 +585,7 @@ export default function App() {
         >
           <section className="flex flex-col min-w-0">
             <div
+              ref={refractedStageRef}
               aria-label="Refracted text stage"
               style={{ backgroundColor: refractedSpecs.stageBackground }}
               className="relative flex-1 min-h-[260px] sm:min-h-[480px] flex items-center justify-center transition-colors"
@@ -616,6 +646,15 @@ export default function App() {
                         <span>Pause</span>
                       </>
                     )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setExportOpen(true)}
+                    className="inline-flex h-11 sm:h-9 items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 text-xs font-medium text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white whitespace-nowrap shrink-0"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Export Asset</span>
                   </button>
                 </div>
 
@@ -689,6 +728,7 @@ export default function App() {
             onChange={handleRefractedSpecChange}
             onReset={handleResetRefractedSpecs}
             onCopyJsx={handleCopyRefractedJsx}
+            onOpenExport={() => setExportOpen(true)}
             copied={refractedCopied}
           />
         </main>
@@ -701,6 +741,7 @@ export default function App() {
         >
           <section className="flex flex-col min-w-0">
             <div
+              ref={logoStageRef}
               aria-label="Liquid glass logo stage"
               style={{ backgroundColor: specs.background }}
               className={`relative flex-1 min-h-[480px] flex items-center justify-center px-4 py-6 transition-colors ${
@@ -883,6 +924,14 @@ export default function App() {
                     <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Paste SVG</span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setExportOpen(true)}
+                    className="inline-flex h-11 sm:h-9 items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 text-xs font-medium text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white whitespace-nowrap shrink-0"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Export Asset</span>
+                  </button>
                 </div>
               </div>
 
@@ -901,6 +950,7 @@ export default function App() {
             onChange={handleSpecChange}
             onReset={handleResetSpecs}
             onCopyJsx={handleCopyJsx}
+            onOpenExport={() => setExportOpen(true)}
             copied={copied}
           />
         </main>
@@ -910,6 +960,13 @@ export default function App() {
         open={pasteOpen}
         onClose={() => setPasteOpen(false)}
         onSubmitSvg={(dataUrl, name) => addCustomAsset(dataUrl, name, 'SVG')}
+      />
+
+      <ExportAssetModal
+        open={exportOpen}
+        onClose={() => setExportOpen(false)}
+        assetInput={activeExportInput}
+        getStageCanvas={getStageCanvas}
       />
 
       <OfflineIndicator />

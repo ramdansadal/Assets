@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, RotateCcw } from 'lucide-react';
+import { Check, Copy, Download, RotateCcw } from 'lucide-react';
 import {
   REFRACTED_EASE_OPTIONS,
   REFRACTED_FONT_OPTIONS,
@@ -23,6 +23,7 @@ type RefractedSpecInspectorProps = {
   ) => void;
   onReset: () => void;
   onCopyJsx: () => void;
+  onOpenExport: () => void;
   copied: boolean;
 };
 
@@ -163,6 +164,7 @@ export function RefractedSpecInspector({
   onChange,
   onReset,
   onCopyJsx,
+  onOpenExport,
   copied,
 }: RefractedSpecInspectorProps) {
   const [activeTab, setActiveTab] = useState<InspectorTab>('optics');
@@ -607,27 +609,37 @@ export function RefractedSpecInspector({
         )}
       </div>
 
-      <div className="border-t border-white/10 p-4 flex items-center justify-between gap-3 bg-black/50">
-        <span className="text-xs text-zinc-500 font-mono tabular-nums">
+      <div className="border-t border-white/10 p-4 flex items-center justify-between gap-2 bg-black/50">
+        <span className="text-xs text-zinc-500 font-mono tabular-nums truncate">
           {specs.fontWeight}w · {specs.intensity.toFixed(1)}× · {specs.openingDuration.toFixed(1)}s
         </span>
-        <button
-          type="button"
-          onClick={onCopyJsx}
-          className="inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-lg bg-white px-3.5 text-xs font-semibold text-black transition-colors hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white whitespace-nowrap shrink-0"
-        >
-          {copied ? (
-            <>
-              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Copied JSX</span>
-            </>
-          ) : (
-            <>
-              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Copy JSX</span>
-            </>
-          )}
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onCopyJsx}
+            className="inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-medium text-zinc-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white whitespace-nowrap shrink-0"
+          >
+            {copied ? (
+              <>
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Copied</span>
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Copy JSX</span>
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={onOpenExport}
+            className="inline-flex h-10 sm:h-9 items-center gap-1.5 rounded-lg bg-white px-3.5 text-xs font-semibold text-black transition-colors hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white whitespace-nowrap shrink-0"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Export</span>
+          </button>
+        </div>
       </div>
     </aside>
   );

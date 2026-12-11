@@ -639,6 +639,7 @@ export function createRefractedRenderer(
     alpha: true,
     antialias: false,
     premultipliedAlpha: false,
+    preserveDrawingBuffer: true,
   });
   if (!context) return null;
   const gl: WebGL2RenderingContext = context;

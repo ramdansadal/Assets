@@ -517,6 +517,7 @@ export function createLiquidGlassLogoRenderer(
     premultipliedAlpha: true,
     alpha: true,
     antialias: false,
+    preserveDrawingBuffer: true,
   });
   if (!gl) return null;
   const compile = (type: number, source: string) => {
