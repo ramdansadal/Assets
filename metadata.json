@@ -1,0 +1,8 @@
+{
+  "name": "Lumina Prism",
+  "description": "Optical liquid glass logo showcase featuring sphere-to-tile entrance, spectral bevel refraction, and chromatic edge dispersion.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

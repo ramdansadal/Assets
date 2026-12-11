@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <rect width="120" height="120" rx="26" fill="#050505" />
+  <g transform="translate(15 15) scale(0.75)">
+    <path
+      fill="#ffffff"
+      fill-rule="evenodd"
+      clip-rule="evenodd"
+      d="M60 10C32.386 10 10 32.386 10 60s22.386 50 50 50 50-22.386 50-50S87.614 10 60 10Zm0 16c18.778 0 34 15.222 34 34S78.778 94 60 94 26 78.778 26 60s15.222-34 34-34Z"
+    />
+    <path
+      fill="#ffffff"
+      d="M60 33c2.4 13.8 13.2 24.6 27 27-13.8 2.4-24.6 13.2-27 27-2.4-13.8-13.2-24.6-27-27 13.8-2.4 24.6-13.2 27-27Z"
+    />
+  </g>
+</svg>
